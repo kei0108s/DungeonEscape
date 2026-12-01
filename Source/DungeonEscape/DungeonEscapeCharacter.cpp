@@ -75,10 +75,10 @@ void ADungeonEscapeCharacter::Interact()
 {
 	FVector Start = FirstPersonCameraComponent->GetComponentLocation();
 	FVector End = Start + (FirstPersonCameraComponent->GetForwardVector() * MaxInteractionDistnce);
-	DrawDebugLine(GetWorld(), Start, End, FColor::Red, false, 5.0f);
+	//DrawDebugLine(GetWorld(), Start, End, FColor::Red, false, 5.0f);
 
 	FCollisionShape InteractionSphere = FCollisionShape::MakeSphere(InteractionSphereRadius);
-	DrawDebugSphere(GetWorld(), End, InteractionSphereRadius, 20, FColor::Blue, false, 5.0f);
+	//DrawDebugSphere(GetWorld(), End, InteractionSphereRadius, 20, FColor::Blue, false, 5.0f);
 
 	FHitResult HitResult;
 	bool HasHit = GetWorld()->SweepSingleByChannel(

@@ -38,7 +38,7 @@ protected:
 	UInputAction* JumpAction;
 
 	/** Move Input Action */
-	UPROPERTY(EditAnywhere, Category ="Input")
+	UPROPERTY(EditAnywhere, Category ="Input") 
 	UInputAction* MoveAction;
 
 	/** Look Input Action */
