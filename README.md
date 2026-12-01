@@ -36,7 +36,6 @@ Unreal EngineにおけるC++の学習を目的として、C++の講座を参考�
 
 ### プレイヤー・アイテム制御
 
-- Sphere Sweepによるインタラクション判定
 - Actor Tagによる操作対象の識別
 - 配列による所持アイテムの管理
 - アイテムの取得・設置・回収
@@ -58,32 +57,7 @@ Unreal EngineにおけるC++の学習を目的として、C++の講座を参考�
 
 ## 04. 主な実装内容・設計意図・課題と解決方法
 
-### 04-1. Sphere Sweepによるインタラクション判定
-
-#### 実装内容
-
-プレイヤーのカメラ位置と視線方向を基準に、SweepSingleByChannelを使用した球形のインタラクション判定を実装しました。
-
-判定対象のActor Tagを確認し、取得可能なアイテムとアイテムを設置する台座を識別しています。
-
-対象に応じて処理を分岐させることで、一つの入力からアイテムの取得・設置・回収を行える構成にしました。
-
-#### 設計意図
-
-球形の判定範囲を使用することで、視線方向に対して一定の幅を持たせたインタラクション判定を行えるようにしました。
-
-また、判定距離と球の半径をエディタ上から変更できる構成にすることで、ソースコードを変更せずに操作感を調整できるようにしました。
-
-#### 実装箇所
-
-| 項目 | 内容 |
-|---|---|
-| 使用技術 | C++、Sphere Sweep、Actor Tag |
-| ファイル | `Source/DungeonEscape/DungeonEscapeCharacter.cpp` |
-| 関数名 | `Interact` |
-| 設定変数 | `MaxInteractionDistnce`、`InteractionSphereRadius` |
-
-### 04-2. アイテムの取得・設置・回収
+### 04-1. アイテムの取得・設置・回収
 
 #### 実装内容
 
@@ -111,7 +85,7 @@ Unreal EngineにおけるC++の学習を目的として、C++の講座を参考�
 | 関数名 | `Interact` |
 | 管理変数 | `ItemList`、`ItemName`、`KeyItemName` |
 
-### 04-3. アイテムの設置状態とギミックの連動
+### 04-2. アイテムの設置状態とギミックの連動
 
 #### 実装内容
 
@@ -137,7 +111,7 @@ ALockクラスでアイテムの設置状態を管理し、SetIsKeyPlaced関数�
 | 関数名 | `SetIsKeyPlaced`、`GetIsKeyPlaced` |
 | 管理変数 | `IsKeyPlaced` |
 
-### 04-4. 踏みスイッチの発動・解除判定
+### 04-3. 踏みスイッチの発動・解除判定
 
 #### 実装内容
 
@@ -165,7 +139,7 @@ PressurePlateActivatorタグを持つアクターが判定範囲に入った場�
 | 関数名 | `OnOverlapBegin`、`OnOverlapEnd`、`Trigger` |
 | 管理変数 | `ActiovatorCount`、`IsTriggered` |
 
-### 04-5. オブジェクトの移動制御
+### 04-4. オブジェクトの移動制御
 
 #### 実装内容
 
@@ -193,7 +167,7 @@ UActorComponentを継承したUMoverを作成し、アクターの移動を制�
 | 関数名 | `BeginPlay`、`TickComponent`、`SetShouldMove` |
 | 設定変数 | `MoveOffset`、`MoveTime` |
 
-### 04-6. コンポーネントの役割分担と再利用
+### 04-5. コンポーネントの役割分担と再利用
 
 #### 設計上の課題
 
@@ -224,13 +198,15 @@ TriggerComponentでは、エディタ上で指定したMoverActorからFindCompo
 | 関連ファイル | `TriggerComponent.cpp`、`Mover.cpp` |
 | 関数名 | `SetIsKeyPlaced`、`Trigger`、`SetShouldMove` |
 
-### 04-7. デバッグ描画とログによる動作確認
+### 04-6. デバッグ描画とログによる動作確認
 
 #### 実装内容
 
-インタラクション判定時にDrawDebugLineとDrawDebugSphereを使用し、判定方向と終点における球形の判定範囲を可視化しました。
+開発中はDrawDebugLineとDrawDebugSphereを使用し、インタラクションの判定方向と判定範囲を可視化して動作確認を行いました。
 
 また、UE_LOGを使用して、アイテムの所持状況やMoverの取得結果、インタラクション対象が検出されなかった場合の状態を確認できるようにしました。
+
+提出版では、ゲームプレイ中に不要なデバッグ描画が表示されないように、描画処理を無効化しています。
 
 #### 設計意図
 
