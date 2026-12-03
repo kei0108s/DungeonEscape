@@ -1,18 +1,6 @@
 # Dungeon Escape
 
-## 01. 作品情報
-
-| 項目 | 内容 |
-|---|---|
-| 作品名 | Dungeon Escape |
-| ジャンル | 3D脱出ゲーム |
-| 制作時間 | 約24時間 |
-| 制作人数 | 1名（個人制作） |
-| 使用エンジン | Unreal Engine 5.5.4（制作開始時）／5.6（現在） |
-| 使用言語 | C++ |
-| 制作目的 | C++によるゲームロジックの実装と学習 |
-
-## 02. 作品概要
+## 01. 作品概要
 
 『Dungeon Escape』は、ダンジョン内に設置されたギミックを解きながら出口を目指す、3D脱出ゲームです。
 
@@ -31,6 +19,18 @@ Unreal EngineにおけるC++の学習を目的として、C++の講座を参考�
 <a href="https://www.youtube.com/watch?v=T68WnlSKDto">
   <img src="https://img.youtube.com/vi/T68WnlSKDto/hqdefault.jpg" width="480" alt="Dungeon Escape プレイ動画">
 </a>
+
+## 02. 開発環境
+
+| 項目 | 内容 |
+|---|---|
+| 作品名 | Dungeon Escape |
+| ジャンル | 3D脱出ゲーム |
+| 制作時間 | 約24時間 |
+| 制作人数 | 1名（個人制作） |
+| 使用エンジン | Unreal Engine 5.5.4（制作開始時）／5.6（現在） |
+| 使用言語 | C++ |
+| 制作目的 | C++によるゲームロジックの実装と学習 |
 
 ## 03. 主な実装機能
 
@@ -80,8 +80,8 @@ Unreal EngineにおけるC++の学習を目的として、C++の講座を参考�
 | 項目 | 内容 |
 |---|---|
 | 使用技術 | C++、TArray、FString |
-| ファイル | `Source/DungeonEscape/DungeonEscapeCharacter.cpp` |
-| 関連ファイル | `CollectableItem.h`、`CollectableItem.cpp`、`Lock.h` |
+| ファイル | [DungeonEscapeCharacter.cpp](./Source/DungeonEscape/DungeonEscapeCharacter.cpp) |
+| 関連ファイル | [CollectableItem.h](./Source/DungeonEscape/CollectableItem.h)、[CollectableItem.cpp](./Source/DungeonEscape/CollectableItem.cpp)、[Lock.h](./Source/DungeonEscape/Lock.h) |
 | 関数名 | `Interact` |
 | 管理変数 | `ItemList`、`ItemName`、`KeyItemName` |
 
@@ -91,7 +91,7 @@ Unreal EngineにおけるC++の学習を目的として、C++の講座を参考�
 
 ALockクラスでアイテムの設置状態を管理し、SetIsKeyPlaced関数を通して設置状態を更新する処理を実装しました。
 
-設置状態の更新に合わせて、TriggerComponent に動作を指示し、設置されたアイテムのStatic Meshの表示・非表示を切り替えています。
+設置状態の更新に合わせて、TriggerComponentに動作を指示し、設置されたアイテムのStatic Meshの表示・非表示を切り替えています。
 
 アイテムを設置するとギミックが動作し、回収するとギミックの解除処理が実行される構成にしました。
 
@@ -106,8 +106,8 @@ ALockクラスでアイテムの設置状態を管理し、SetIsKeyPlaced関数�
 | 項目 | 内容 |
 |---|---|
 | 使用技術 | C++、Static Mesh Component |
-| ファイル | `Source/DungeonEscape/Lock.cpp` |
-| 関連ファイル | `Lock.h` |
+| ファイル | [Lock.cpp](./Source/DungeonEscape/Lock.cpp) |
+| 関連ファイル | [Lock.h](./Source/DungeonEscape/Lock.h) |
 | 関数名 | `SetIsKeyPlaced`、`GetIsKeyPlaced` |
 | 管理変数 | `IsKeyPlaced` |
 
@@ -134,8 +134,8 @@ PressurePlateActivatorタグを持つアクターが判定範囲に入った場�
 | 項目 | 内容 |
 |---|---|
 | 使用技術 | C++、Box Component、Overlapイベント |
-| ファイル | `Source/DungeonEscape/TriggerComponent.cpp` |
-| 関連ファイル | `TriggerComponent.h` |
+| ファイル | [TriggerComponent.cpp](./Source/DungeonEscape/TriggerComponent.cpp) |
+| 関連ファイル | [TriggerComponent.h](./Source/DungeonEscape/TriggerComponent.h) |
 | 関数名 | `OnOverlapBegin`、`OnOverlapEnd`、`Trigger` |
 | 管理変数 | `ActiovatorCount`、`IsTriggered` |
 
@@ -162,8 +162,8 @@ UActorComponentを継承したUMoverを作成し、アクターの移動を制�
 | 項目 | 内容 |
 |---|---|
 | 使用技術 | C++、Actor Component、VInterpConstantTo |
-| ファイル | `Source/DungeonEscape/Mover.cpp` |
-| 関連ファイル | `Mover.h` |
+| ファイル | [Mover.cpp](./Source/DungeonEscape/Mover.cpp) |
+| 関連ファイル | [Mover.h](./Source/DungeonEscape/Mover.h) |
 | 関数名 | `BeginPlay`、`TickComponent`、`SetShouldMove` |
 | 設定変数 | `MoveOffset`、`MoveTime` |
 
@@ -177,6 +177,26 @@ UActorComponentを継承したUMoverを作成し、アクターの移動を制�
 
 ギミックの発動条件と動作処理を分離し、Lock・TriggerComponent・Moverに役割を分けて実装しました。
 
+#### ギミック制御の構成図
+
+```mermaid
+flowchart TD
+    A["アイテムの設置・回収"]
+    B["踏みスイッチ"]
+    C["ALock<br/>設置状態・メッシュの表示管理"]
+    D["UTriggerComponent<br/>発動・解除判定と動作指示"]
+    E["UMover<br/>アクターの移動制御"]
+    F["鉄格子・壁の移動／復帰"]
+
+    A -->|"SetIsKeyPlaced()"| C
+    B -->|"Overlapイベント"| D
+    C -->|"Trigger()"| D
+    D -->|"SetShouldMove()"| E
+    E --> F
+```
+
+#### 各クラス・コンポーネントの役割
+
 | クラス・コンポーネント | 主な役割 |
 |---|---|
 | ALock | アイテムの設置状態の管理とトリガーの呼び出し |
@@ -185,17 +205,19 @@ UActorComponentを継承したUMoverを作成し、アクターの移動を制�
 
 TriggerComponentでは、エディタ上で指定したMoverActorからFindComponentByClassを使用してMoverを取得します。
 
-アイテムの設置と踏みスイッチのどちらからも共通のTrigger関数を呼び出し、Moverへ動作状態を伝える構成にしました。
+アイテムの設置・回収時にはLockからTrigger関数を呼び出し、踏みスイッチではOverlapイベントによる判定結果をもとにTrigger関数を呼び出します。
 
-これにより、異なる発動条件に対しても共通の移動処理を利用できるようにしました。
+TriggerComponentからMoverへ動作状態を伝え、鉄格子や壁の移動・復帰を制御します。
+
+発動条件と移動処理を分離することで、処理の重複を抑え、異なるギミックにも共通の移動処理を利用できる構成にしました。
 
 #### 実装箇所
 
 | 項目 | 内容 |
 |---|---|
 | 使用技術 | C++、Actor Component、FindComponentByClass |
-| ファイル | `Source/DungeonEscape/Lock.cpp` |
-| 関連ファイル | `TriggerComponent.cpp`、`Mover.cpp` |
+| ファイル | [Lock.cpp](./Source/DungeonEscape/Lock.cpp) |
+| 関連ファイル | [TriggerComponent.cpp](./Source/DungeonEscape/TriggerComponent.cpp)、[Mover.cpp](./Source/DungeonEscape/Mover.cpp) |
 | 関数名 | `SetIsKeyPlaced`、`Trigger`、`SetShouldMove` |
 
 ### 04-6. デバッグ描画とログによる動作確認
@@ -217,17 +239,31 @@ TriggerComponentでは、エディタ上で指定したMoverActorからFindCompo
 | 項目 | 内容 |
 |---|---|
 | 使用技術 | C++、DrawDebugLine、DrawDebugSphere、UE_LOG |
-| ファイル | `Source/DungeonEscape/DungeonEscapeCharacter.cpp` |
-| 関連ファイル | `TriggerComponent.cpp` |
+| ファイル | [DungeonEscapeCharacter.cpp](./Source/DungeonEscape/DungeonEscapeCharacter.cpp) |
+| 関連ファイル | [TriggerComponent.cpp](./Source/DungeonEscape/TriggerComponent.cpp) |
 | 関数名 | `Interact`、`BeginPlay`、`Trigger` |
 
-## 05. ゲームの起動方法
+## 05. ソースコード
 
-1. GitHub ReleasesからWindows版のZIPファイルをダウンロードしてください。
+[C++ソースコード一覧](./Source/DungeonEscape)
+
+### 主な実装ファイル
+
+| ファイル | 実装内容 |
+|---|---|
+| [DungeonEscapeCharacter.cpp](./Source/DungeonEscape/DungeonEscapeCharacter.cpp) | アイテムの取得・設置・回収 |
+| [CollectableItem.cpp](./Source/DungeonEscape/CollectableItem.cpp) | 取得可能なアイテムの管理 |
+| [Lock.cpp](./Source/DungeonEscape/Lock.cpp) | アイテムの設置状態とギミックの連動 |
+| [TriggerComponent.cpp](./Source/DungeonEscape/TriggerComponent.cpp) | ギミックの発動・解除判定 |
+| [Mover.cpp](./Source/DungeonEscape/Mover.cpp) | オブジェクトの移動・初期位置への復帰 |
+
+## 06. ゲームの起動方法
+
+1. [GitHub Releases](https://github.com/kei0108s/DungeonEscape/releases/latest)からWindows版のZIPファイルをダウンロードしてください。
 2. ZIPファイルを展開してください。
 3. 展開したフォルダ内のDungeonEscape.exeを起動してください。
 
-## 06. 操作方法
+## 07. 操作方法
 
 | 操作 | キー |
 |---|---|
@@ -235,7 +271,7 @@ TriggerComponentでは、エディタ上で指定したMoverActorからFindCompo
 | ジャンプ | Space |
 | アイテムの取得・設置・回収 | 左クリック |
 
-## 07. クリアまでのルート
+## 08. クリアまでのルート
 
 ダンジョン内を探索し、アイテムやギミックを利用して進行に必要な仕掛けを解除しながら出口を目指します。
 
@@ -248,7 +284,7 @@ TriggerComponentでは、エディタ上で指定したMoverActorからFindCompo
 5. 一つ前の部屋に戻り、黄色くライトアップされた台座に銅像を設置する。
 6. 奥の壁が移動するので、外に出るとクリア。
 
-## 08. ポートフォリオ
+## 09. ポートフォリオ
 
 その他の制作作品や技術検証については、以下のポートフォリオに掲載しています。
 
