@@ -57,7 +57,63 @@ Unreal EngineにおけるC++の学習を目的として、C++の講座を参考�
 
 ## 04. 主な実装内容・設計意図・課題と解決方法
 
-### 04-1. アイテムの取得・設置・回収
+### 04-1. コンポーネントの役割分担と再利用
+
+#### ギミック制御の構成図
+
+```mermaid
+flowchart TD
+    A["アイテムの設置・回収"]
+    B["踏みスイッチ"]
+    C["ALock<br/>設置状態・メッシュの表示管理"]
+    D["UTriggerComponent<br/>発動・解除判定と動作指示"]
+    E["UMover<br/>アクターの移動制御"]
+    F["鉄格子・壁の移動／復帰"]
+
+    A -->|"SetIsKeyPlaced()"| C
+    B -->|"Overlapイベント"| D
+    C -->|"Trigger()"| D
+    D -->|"SetShouldMove()"| E
+    E --> F
+```
+
+#### 各クラス・コンポーネントの役割
+
+| クラス・コンポーネント | 主な役割 |
+|---|---|
+| ALock | アイテムの設置状態の管理とトリガーの呼び出し |
+| UTriggerComponent | 発動・解除判定とMoverへの動作指示 |
+| UMover | アクターの移動・初期位置への復帰 |
+
+#### 各クラス・コンポーネントの連携
+
+TriggerComponentでは、エディタ上で指定したMoverActorからFindComponentByClassを使用してMoverを取得します。
+
+アイテムの設置・回収時にはLockからTrigger関数を呼び出し、踏みスイッチではOverlapイベントによる判定結果をもとにTrigger関数を呼び出します。
+
+TriggerComponentからMoverへ動作状態を伝え、鉄格子や壁の移動・復帰を制御します。
+
+#### 設計上の課題
+
+アイテムの設置や踏みスイッチなど、異なる発動条件を持つギミックごとにオブジェクトの移動処理を実装すると、共通する処理が重複してしまいます。
+
+#### 対応方法・設計意図
+
+ギミックの発動条件と動作処理を分離し、Lock・TriggerComponent・Moverに役割を分けて実装しました。
+
+発動条件と移動処理を分離することで、処理の重複を抑え、異なるギミックにも共通の移動処理を利用できる構成にしました。
+
+また、各クラス・コンポーネントの役割を明確にすることで、個別の処理を修正する際に、ほかの処理への影響を抑えられる構成にしました。
+
+#### 実装箇所
+
+| 項目 | 内容 |
+|---|---|
+| 使用技術 | C++、Actor Component、FindComponentByClass |
+| 関連ファイル | [Lock.cpp](./Source/DungeonEscape/Lock.cpp)、[TriggerComponent.cpp](./Source/DungeonEscape/TriggerComponent.cpp)、[Mover.cpp](./Source/DungeonEscape/Mover.cpp) |
+| 関数名 | `SetIsKeyPlaced`、`Trigger`、`SetShouldMove` |
+
+### 04-2. アイテムの取得・設置・回収
 
 #### 実装内容
 
@@ -85,7 +141,7 @@ Unreal EngineにおけるC++の学習を目的として、C++の講座を参考�
 | 関数名 | `Interact` |
 | 管理変数 | `ItemList`、`ItemName`、`KeyItemName` |
 
-### 04-2. アイテムの設置状態とギミックの連動
+### 04-3. アイテムの設置状態とギミックの連動
 
 #### 実装内容
 
@@ -111,7 +167,7 @@ ALockクラスでアイテムの設置状態を管理し、SetIsKeyPlaced関数�
 | 関数名 | `SetIsKeyPlaced`、`GetIsKeyPlaced` |
 | 管理変数 | `IsKeyPlaced` |
 
-### 04-3. 踏みスイッチの発動・解除判定
+### 04-4. 踏みスイッチの発動・解除判定
 
 #### 実装内容
 
@@ -139,17 +195,17 @@ PressurePlateActivatorタグを持つアクターが判定範囲に入った場�
 | 関数名 | `OnOverlapBegin`、`OnOverlapEnd`、`Trigger` |
 | 管理変数 | `ActiovatorCount`、`IsTriggered` |
 
-### 04-4. オブジェクトの移動制御
+### 04-5. オブジェクトの移動制御
 
 #### 実装内容
 
 UActorComponentを継承したUMoverを作成し、アクターの移動を制御する処理を実装しました。
 
-ゲーム開始時にアクターの初期位置を保存し、SetShouldMove関数で動作状態に応じた目標位置を設定します。
+ゲーム開始時にアクターの初期位置を保存し、SetShouldMove関数で動作状態を切り替えます。
 
 移動距離と移動時間から移動速度を算出し、VInterpConstantToを使用して、毎フレーム一定速度で目標位置に近づけています。
 
-ギミックの解除時には、初期位置を目標位置として再設定することで、元の位置に戻る処理を実装しました。
+ギミックの解除時には、初期位置を目標位置とすることで、元の位置に戻る処理を実装しました。
 
 #### 設計意図
 
@@ -166,59 +222,6 @@ UActorComponentを継承したUMoverを作成し、アクターの移動を制�
 | 関連ファイル | [Mover.h](./Source/DungeonEscape/Mover.h) |
 | 関数名 | `BeginPlay`、`TickComponent`、`SetShouldMove` |
 | 設定変数 | `MoveOffset`、`MoveTime` |
-
-### 04-5. コンポーネントの役割分担と再利用
-
-#### 設計上の課題
-
-アイテムの設置や踏みスイッチなど、異なる発動条件を持つギミックごとにオブジェクトの移動処理を実装すると、共通する処理が重複してしまいます。
-
-#### 対応方法・設計意図
-
-ギミックの発動条件と動作処理を分離し、Lock・TriggerComponent・Moverに役割を分けて実装しました。
-
-#### ギミック制御の構成図
-
-```mermaid
-flowchart TD
-    A["アイテムの設置・回収"]
-    B["踏みスイッチ"]
-    C["ALock<br/>設置状態・メッシュの表示管理"]
-    D["UTriggerComponent<br/>発動・解除判定と動作指示"]
-    E["UMover<br/>アクターの移動制御"]
-    F["鉄格子・壁の移動／復帰"]
-
-    A -->|"SetIsKeyPlaced()"| C
-    B -->|"Overlapイベント"| D
-    C -->|"Trigger()"| D
-    D -->|"SetShouldMove()"| E
-    E --> F
-```
-
-#### 各クラス・コンポーネントの役割
-
-| クラス・コンポーネント | 主な役割 |
-|---|---|
-| ALock | アイテムの設置状態の管理とトリガーの呼び出し |
-| UTriggerComponent | 発動・解除判定とMoverへの動作指示 |
-| UMover | 目標位置の設定とアクターの移動制御 |
-
-TriggerComponentでは、エディタ上で指定したMoverActorからFindComponentByClassを使用してMoverを取得します。
-
-アイテムの設置・回収時にはLockからTrigger関数を呼び出し、踏みスイッチではOverlapイベントによる判定結果をもとにTrigger関数を呼び出します。
-
-TriggerComponentからMoverへ動作状態を伝え、鉄格子や壁の移動・復帰を制御します。
-
-発動条件と移動処理を分離することで、処理の重複を抑え、異なるギミックにも共通の移動処理を利用できる構成にしました。
-
-#### 実装箇所
-
-| 項目 | 内容 |
-|---|---|
-| 使用技術 | C++、Actor Component、FindComponentByClass |
-| ファイル | [Lock.cpp](./Source/DungeonEscape/Lock.cpp) |
-| 関連ファイル | [TriggerComponent.cpp](./Source/DungeonEscape/TriggerComponent.cpp)、[Mover.cpp](./Source/DungeonEscape/Mover.cpp) |
-| 関数名 | `SetIsKeyPlaced`、`Trigger`、`SetShouldMove` |
 
 ### 04-6. デバッグ描画とログによる動作確認
 
